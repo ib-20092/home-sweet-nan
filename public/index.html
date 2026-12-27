@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nan knitted your GitHub</title>
+<style>
+  :root { --red: #a90f2a; --green: #0b5a30; --cream: #fff4d8; --ink: #24306b; --paper: #dfe9fb; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: #2b1810; font: 18px/1.5 "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive;
+    background-color: #e9b7a4;
+    background-image:
+      radial-gradient(circle at 24px 30px, #c23b5c 0 7px, #e06a86 7px 11px, transparent 11.5px),
+      radial-gradient(circle at 37px 40px, #56803f 0 5px, transparent 5.5px),
+      radial-gradient(circle at 12px 42px, #56803f 0 5px, transparent 5.5px),
+      radial-gradient(circle at 70px 78px, #d98a2b 0 5px, #f0bf62 5px 8px, transparent 8.5px),
+      repeating-linear-gradient(90deg, #f6dcb8 0 46px, #eac99a 46px 52px, #f3d1b6 52px 92px);
+    background-size: 92px 100px, 92px 100px, 92px 100px, 92px 100px, auto;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px 20px 60px; }
+  .sampler { width: fit-content; max-width: 100%; margin: 0 auto 20px; padding: 14px 26px; background: var(--cream);
+    border: 14px solid #8a4b1f; outline: 3px solid #d9a441; outline-offset: -9px; box-shadow: 0 6px 0 #5e3010; text-align: center; }
+  .sampler h1 { margin: 0; font-size: 0; } .sampler canvas { max-width: 100%; height: auto; }
+  .sampler p { margin: 4px 0 0; color: var(--green); }
+  .sample { background: #ffc91f; border: 3px dashed var(--red); padding: 8px 16px; width: fit-content; max-width: 100%; margin: 0 auto 20px; }
+  .room { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 30px; align-items: start; }
+  .hang { position: relative; }
+  .hang canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 12px 8px #5b2c1a80); }
+  .hang #lights { position: absolute; inset: 0; filter: none; pointer-events: none; }
+  .hole { position: absolute; width: 48px; height: 48px; translate: -50% -50%; border-radius: 50%; }
+  .hole:focus-visible, .hole:hover { outline: 4px solid #ffc91f; }
+  .score { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 14px; }
+  .score strong { background: var(--red); color: #fff; font-size: 26px; padding: 6px 18px; border-radius: 40px; border: 4px dotted #ffc91f; }
+  .letter { padding: 22px 26px 26px; color: var(--ink); border: 1px solid #a9bbe0; box-shadow: 5px 6px 0 #8c5a3f55;
+    background: repeating-linear-gradient(var(--paper) 0 35px, #aebfe6 35px 36px); line-height: 36px; rotate: 0.6deg; }
+  .letter p, .letter ul { margin: 0; } .letter ul { padding-left: 24px; }
+  .letter .sign { text-align: right; font-size: 24px; }
+  section { margin-top: 26px; } h2 { font-size: 24px; line-height: 1.2; margin: 0 0 10px; }
+  .panel { background: var(--cream); border: 5px solid var(--green); border-radius: 14px; padding: 18px 20px; }
+  .chore + .chore { border-top: 4px dotted var(--red); margin-top: 16px; padding-top: 16px; }
+  .chore p { margin: 0 0 8px; }
+  .chore blockquote { margin: 0 0 12px; padding: 10px 14px; background: #fff; border: 2px solid #d9c391; white-space: pre-wrap; overflow-wrap: anywhere; font: 16px/1.45 Verdana, sans-serif; }
+  button { font: inherit; font-weight: bold; cursor: pointer; padding: 8px 18px; border-radius: 30px; border: 3px solid var(--red); background: var(--red); color: #fff; }
+  button.plain { background: #fff; color: var(--red); } button:disabled { opacity: .55; cursor: wait; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #19b5c9; outline-offset: 2px; }
+  form { display: flex; gap: 10px; } input { flex: 1; min-width: 0; font: inherit; padding: 8px 14px; border: 3px solid var(--green); border-radius: 30px; }
+  .key { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 20px; margin: 0; padding: 0; list-style: none; }
+  .key b { text-transform: capitalize; }
+  #said { min-height: 1.5em; } [hidden] { display: none !important; }
+  @media (max-width: 860px) { .room { grid-template-columns: minmax(0, 1fr); } .letter { rotate: none; padding: 18px; } form { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="sampler">
+    <h1 aria-label="Home Sweet Nan"><canvas id="sign" aria-hidden="true"></canvas></h1>
+    <p id="who">Putting the kettle on…</p>
+  </header>
+  <p class="sample" id="demo" hidden>This is a sample jumper from a made-up week. Nothing here gets posted.</p>
+  <p class="sample" id="error" role="alert" hidden></p>
+  <div class="room" id="room" hidden>
+    <div>
+      <div class="hang" id="hang">
+        <canvas id="jumper" width="1056" height="880" role="img"></canvas>
+        <canvas id="lights" width="1056" height="880" aria-hidden="true"></canvas>
+      </div>
+      <div class="score"><strong id="ugly"></strong>
+        <span><button class="plain" id="save">Save the jumper</button> <button class="plain" id="again" hidden>Knit it again</button></span></div>
+      <section class="panel"><h2>What's on it</h2><ul class="key" id="key"></ul></section>
+    </div>
+    <div>
+      <article class="letter"><p>Hello love,</p><p id="greeting"></p><ul id="notes"></ul><p class="sign">Nan xx</p></article>
+      <section class="panel" id="chores" hidden><h2>Shall I do these for you?</h2><div id="list"></div></section>
+      <section class="panel" id="talk" hidden>
+        <h2>Tell Nan something</h2>
+        <form id="form"><input id="text" maxlength="1000" aria-label="Message to Nan" placeholder="I'm away until Monday" required><button>Tell her</button></form>
+        <p id="said" aria-live="polite"></p>
+        <div id="memory" hidden><h2>What she remembers</h2><ul id="facts"></ul></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module">
+import { drawJumper, drawLights, holeSpots, crossStitch, SIZE } from './jumper.js';
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? '' }, props);
+const MEANING = { reindeer: 'something got merged', snowflake: 'you pushed code', sprout: 'issues and pull requests', star: 'you starred things', robin: 'comments and reviews', owl: 'up after midnight', pudding: 'a quiet day' };
+
+// The key stays in the part of the address that browsers never send to a server.
+const fromLink = new URLSearchParams(location.hash.slice(1)).get('key');
+if (fromLink) { localStorage.setItem('nan-key', fromLink); history.replaceState(null, '', location.pathname); }
+const key = localStorage.getItem('nan-key') ?? '';
+
+async function api(path, body) {
+  const res = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-nan-key': key, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  const out = await res.json();
+  if (!res.ok) throw new Error(out.error ?? 'Nan has nodded off. Try again.');
+  return out;
+}
+const fail = (e) => { $('error').textContent = e.message; $('error').hidden = false; };
+const busy = async (button, work) => { button.disabled = true; $('error').hidden = true; try { await work(); } catch (e) { fail(e); } finally { button.disabled = false; } };
+
+function choreCard(c) {
+  const box = el('div', '', { className: 'chore' });
+  const yes = el('button', c.kind === 'comment' ? 'Yes, post the comment' : 'Yes, open the issue'), no = el('button', 'Leave it', { className: 'plain' });
+  yes.onclick = () => busy(yes, async () => {
+    const r = await api('/api/chore', { id: c.id });
+    const done = el('p', r.demo ? 'Done, if this were your real GitHub.' : 'All done, love. ');
+    if (r.url) done.append(el('a', 'See it on GitHub', { href: r.url }));
+    box.replaceChildren(done);
+  });
+  no.onclick = () => busy(no, async () => { await api('/api/skip', { id: c.id }); box.replaceChildren(el('p', 'Suit yourself.')); });
+  box.append(el('p', c.why), el('p', c.kind === 'comment' ? `Comment on ${c.repo} #${c.number}, "${c.title}":` : `New issue in ${c.repo}, "${c.title}":`), el('blockquote', c.body), yes, ' ', no);
+  return box;
+}
+
+function facts(list) {
+  $('memory').hidden = !list.length;
+  $('facts').replaceChildren(...list.map((text) => {
+    const li = el('li', text + ' '), b = el('button', 'Forget', { className: 'plain' });
+    b.onclick = () => busy(b, async () => { await api('/api/forget', { text }); facts(list.filter((t) => t !== text)); });
+    li.append(b); return li;
+  }));
+}
+
+function show(s) {
+  $('demo').hidden = !s.demo;
+  if (s.error) fail(new Error(s.error));
+  if (!s.jumper) { $('who').textContent = "Nan can't see your GitHub yet."; return; }
+  $('room').hidden = false;
+  $('who').textContent = `One jumper, knitted from ${s.login}'s week on GitHub`;
+  drawJumper($('jumper').getContext('2d'), s.jumper);
+  $('jumper').setAttribute('aria-label', `Christmas jumper with bands of ${s.jumper.bands.map((b) => b.motif).join(', ')} and ${s.jumper.holes.length} holes`);
+  document.querySelectorAll('.hole').forEach((h) => h.remove());
+  for (const h of holeSpots(s.jumper.holes)) {
+    const a = el('a', '', { className: 'hole', href: h.url, title: `${h.title}: quiet for ${h.days} days` });
+    a.setAttribute('aria-label', a.title);
+    a.style.left = `${(h.x / SIZE.w) * 100}%`; a.style.top = `${(h.y / SIZE.h) * 100}%`;
+    $('hang').append(a);
+  }
+  $('ugly').textContent = `${s.jumper.ugliness}% ugly`;
+  const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' });
+  $('key').replaceChildren(...s.jumper.bands.map((b) => { const li = el('li', `${day(b.day)}: `); li.append(el('b', b.motif), `, ${MEANING[b.motif]}`); return li; }),
+    ...(s.jumper.holes.length ? [el('li', `Holes: ${s.jumper.holes.length} open for two weeks or more without a touch`)] : []));
+  $('greeting').textContent = s.said.greeting;
+  $('notes').replaceChildren(...s.said.notes.map((n) => el('li', n)));
+  $('chores').hidden = !s.said.chores.length;
+  $('list').replaceChildren(...s.said.chores.map(choreCard));
+  $('talk').hidden = $('again').hidden = !s.mine;
+  facts(s.remembered);
+}
+
+$('again').onclick = () => busy($('again'), async () => { await api('/api/look', {}); show(await api('/api/state')); });
+$('save').onclick = () => {
+  const c = el('canvas'); c.width = SIZE.w; c.height = SIZE.h;
+  const x = c.getContext('2d'); x.fillStyle = '#f3d1b6'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage($('jumper'), 0, 0); x.drawImage($('lights'), 0, 0);
+  el('a', '', { href: c.toDataURL('image/png'), download: 'nans-jumper.png' }).click();
+};
+$('form').onsubmit = (e) => {
+  e.preventDefault();
+  busy(e.submitter, async () => {
+    $('said').textContent = 'Nan is thinking…';
+    try { const r = await api('/api/chat', { text: $('text').value }); $('said').textContent = r.say; $('text').value = ''; if (r.remember) facts((await api('/api/state')).remembered); }
+    catch (err) { $('said').textContent = ''; throw err; }
+  });
+};
+
+crossStitch($('sign'), 'Home Sweet Nan', '#a90f2a');
+let tick = 0;
+const lights = $('lights').getContext('2d');
+drawLights(lights, 0);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => drawLights(lights, ++tick), 700);
+api('/api/state').then(show, fail);
+</script>
+</body>
+</html>

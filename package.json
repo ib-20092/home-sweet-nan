@@ -1,0 +1,13 @@
+{
+  "name": "nan",
+  "version": "1.0.0",
+  "description": "A personal agent that is your nan. She reads your GitHub and knits it into an ugly jumper.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "NAN_DEMO=1 node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
