@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { knit } from '../knit.mjs';
 import { think, safeChores, parseReply } from '../brain.mjs';
-import { findBase, client, gather } from '../github.mjs';
+import { findBase, findGitHub, client, gather } from '../github.mjs';
 import { sample } from '../sample.mjs';
 
 const now = Date.parse('2026-12-28T12:00:00Z');
@@ -43,9 +43,18 @@ test('model replies wrapped in prose still parse', async () => {
 });
 
 test('finds only a real GitHub gateway in the connector list', () => {
-  const url = 'https://api.sprites.dev/v1/gateway/github/conn_1';
-  assert.equal(findBase({ connected: [{ gateway_base_url: 'https://api.sprites.dev/v1/gateway/slack/c' }, { gateway_base_url: url }] }), url);
-  assert.equal(findBase({ connected: [{ gateway_base_url: 'https://evil.example/github/' }] }), null);
+  const at = (u) => ({ gateway_base_url: u });
+  assert.equal(findBase({ connected: [at('https://api.sprites.dev/v1/gateway/slack/c'), at('https://api.sprites.dev/v1/gateway/github/conn_1')] }), '/github/conn_1');
+  assert.equal(findBase({ connected: [at('http://sprite.internal/v1/gateway/github/c-2/')] }), '/github/c-2');
+  assert.equal(findBase({ connected: [at('https://evil.example/v1/gateway/github/c')] }), null);
+});
+
+test('uses whichever gateway answers', async () => {
+  const list = { connected: [{ gateway_base_url: 'https://api.sprites.dev/v1/gateway/github/c' }] };
+  const only = (host) => async (u) => ({ ok: u.includes(host), status: 404, json: async () => list });
+  assert.equal(await findGitHub(only('sprite.internal')), 'http://sprite.internal/v1/gateway/github/c');
+  assert.equal(await findGitHub(only('api.sprites.dev')), 'https://api.sprites.dev/v1/gateway/github/c');
+  await assert.rejects(findGitHub(only('nowhere')), /404/);
 });
 
 test('private work is left out unless asked for', async () => {
@@ -57,7 +66,10 @@ test('private work is left out unless asked for', async () => {
     if (p.startsWith('/search')) return { items: [] };
     return [{ full_name: 'me/secret', private: true, has_issues: true }, { full_name: 'me/open', private: false, has_issues: true }];
   };
-  const d = await gather(client('https://g', async (u) => ({ ok: true, json: async () => answers(u) })));
+  const gh = client('https://g', async (u) => ({ ok: true, json: async () => answers(u) }));
+  const d = await gather(gh);
   assert.deepEqual([d.events.map((e) => e.repo), d.repos], [['me/open'], ['me/open']]);
   assert.ok(asked.filter((a) => a.startsWith('/search')).every((a) => a.includes('is:public')));
+  const counted = await gather(gh, { countPrivate: true });
+  assert.deepEqual([counted.events.map((e) => e.repo), counted.repos], [[null, 'me/open'], ['me/open']]);
 });

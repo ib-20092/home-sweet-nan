@@ -38,7 +38,7 @@ Her log prints the ending of your private link, `/#key=...`. Add it to your Spri
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `NAN_TZ` | Time zone for days and owls | `Europe/London` |
-| `NAN_SHOW_PRIVATE` | `1` includes private repositories | off |
+| `NAN_SHOW_PRIVATE` | `count` knits private work in without naming it, `1` includes private repositories in full | off |
 | `NAN_KEY` | Your own key instead of a random one | random |
 | `NAN_GITHUB_GATEWAY` | Connector address, if Nan can't find it | found automatically |
 

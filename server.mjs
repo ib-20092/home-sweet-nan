@@ -10,6 +10,7 @@ const DEMO = process.env.NAN_DEMO === '1';
 const PORT = Number(process.env.PORT ?? 8080);
 const TZ = process.env.NAN_TZ ?? 'Europe/London';
 const SHOW_PRIVATE = process.env.NAN_SHOW_PRIVATE === '1';
+const COUNT_PRIVATE = process.env.NAN_SHOW_PRIVATE === 'count';
 const EVERY = 6 * 3_600_000;
 const DIR = process.env.NAN_DATA ?? new URL('./data', import.meta.url).pathname;
 const FILE = `${DIR}/nan.json`;
@@ -34,7 +35,7 @@ async function github() { return (gh ??= client(await findGitHub())); }
 let working = null;
 function look() {
   return (working ??= (async () => {
-    const data = DEMO ? sample() : await gather(await github(), { showPrivate: SHOW_PRIVATE });
+    const data = DEMO ? sample() : await gather(await github(), { showPrivate: SHOW_PRIVATE, countPrivate: COUNT_PRIVATE });
     const jumper = knit(data, Date.now(), TZ);
     let said;
     if (DEMO) { const p = plainNan(data, jumper); said = { ...p, brain: 'stock', chores: safeChores(p.chores, data, jumper) }; }
